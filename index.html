@@ -4,83 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>회계용 계산기</title>
-<meta name="claude:search" content="고딕 다크 SF 분위기의 12자리 회계 계산기입니다. 쇠와 황동으로 된 본체, 녹색 인광 브라운관 표시창, 밀랍 봉인과 양피지 리본, 양피지 계산 기록지가 있습니다. MU, 퍼센트, 루트, GT 총합계, 메모리, 반올림·소수점 자릿수 스위치를 지원합니다.">
+<meta name="claude:search" content="고딕 다크 SF 분위기의 입체 12자리 회계 계산기입니다. 쇠와 황동으로 된 본체, 녹색 인광 표시창, 밀랍 봉인, 끌어서 움직이는 반올림·자릿수 슬라이드 스위치가 있습니다. MU, 퍼센트, 루트, GT, 메모리를 지원하고, 팝업 모드에서는 계산기만 화면 위에 띄워 끌고 크기를 바꿀 수 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@500;700&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:PirataL;src:url(fonts/PirataOne.ttf)}
+@font-face{font-family:CinzelL;src:url(fonts/Cinzel.ttf);font-weight:400 900}
+@font-face{font-family:VT323L;src:url(fonts/VT323.ttf)}
+@font-face{font-family:NotoKRL;src:url(fonts/NotoSerifKR.ttf);font-weight:200 900}
+
 /* VOICE: 무겁고 엄숙한 고딕 다크 SF — 성당 같은 기계
    IDEA: 오래된 기계 성소의 계산 장치, 기록은 양피지 두루마리에 남는다
-   PICTURE: 계산기 본체 — 뾰족 아치 머리, 리벳 박힌 철판, 녹색 인광 표시창, 밀랍 봉인
+   PICTURE: 손에 잡힐 듯한 계산기 본체 — 아치 머리, 두께감 있는 철판, 오목한 인광 표시창, 눌리는 키캡
    COLOUR and TYPE: 그을린 쇠 + 황동 + 핏빛 진홍, 인광 녹색; Pirata One · Cinzel · Noto Serif KR · VT323
-   LAYOUT: 넓은 화면은 계산기 | 두루마리, 좁은 화면은 위아래 */
-:root{color-scheme:dark;--bg:#0d0a09;--ink:#e9dfc8;--mute:#9b8f78;--brass:#b8954f;--brass2:#6e5530;--blood:#7a1414;--parch:#e6d7b3;--parch-ink:#2b1d12;--glow:#8dff9e}
+   LAYOUT: 넓은 화면은 계산기 | 두루마리, 좁은 화면은 위아래, 팝업은 계산기만 */
+:root{color-scheme:dark;--bg:#0d0a09;--ink:#e9dfc8;--mute:#9b8f78;--brass:#c9a45c;--brass2:#6e5530;--blood:#7a1414;--parch:#e6d7b3;--parch-ink:#2b1d12;--glow:#8dff9e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#2a1713 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 "Noto Serif KR",Georgia,serif;overflow-x:clip}
+html{min-height:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#2a1713 0,var(--bg) 60%) fixed var(--bg);color:var(--ink);font:16px/1.55 "Noto Serif KR",NotoKRL,"Noto Serif CJK KR",Georgia,serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:1060px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,10px);display:grid;grid-template-columns:minmax(0,450px) minmax(0,1fr);gap:28px;align-items:start}
-h1{font:700 clamp(26px,4vw,36px)/1.1 Cinzel,"Noto Serif KR",serif;margin:0 0 4px;grid-column:1/-1;color:var(--brass);letter-spacing:.04em;text-wrap:balance}
-.calc{position:relative;background:linear-gradient(180deg,#2b2623,#191514);border:3px solid var(--brass2);outline:2px solid #0a0807;border-radius:150px 150px 14px 14px/70px 70px 14px 14px;padding:22px 16px 16px;box-shadow:0 0 0 6px #241c14,0 0 0 8px var(--brass2),0 24px 50px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,220,160,.12);color:var(--ink)}
-.calc::before,.calc::after{content:"";position:absolute;bottom:10px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8cf8c,#6e5530 70%)}
+.wrap{max-width:1060px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,10px) 48px;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:32px;align-items:start}
+h1{font:700 clamp(26px,4vw,36px)/1.1 Cinzel,CinzelL,"Noto Serif KR",NotoKRL,serif;margin:0 0 6px;grid-column:1/-1;color:var(--brass);letter-spacing:.04em;text-wrap:balance}
+.stage{padding:4px 22px 26px 4px}
+.calc{position:relative;width:100%;padding:24px 18px 20px;color:var(--ink);border-radius:160px 160px 18px 18px/74px 74px 18px 18px;transform-origin:center;
+ background:
+  linear-gradient(165deg,rgba(255,236,200,.13) 0%,rgba(255,236,200,0) 38%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),
+  linear-gradient(180deg,#3b332e 0%,#262019 55%,#171210 100%);
+ box-shadow:
+  inset 0 2px 0 rgba(255,228,180,.28),inset 0 -6px 12px rgba(0,0,0,.65),inset 4px 0 8px rgba(255,220,160,.05),inset -4px 0 8px rgba(0,0,0,.35),
+  0 0 0 3px #7d6136,0 0 0 5px #2a1f14,0 0 0 7px #a9884a,
+  0 9px 0 7px #3a2a17,0 11px 0 7px #120d09,
+  0 34px 40px -6px rgba(0,0,0,.75),0 10px 14px rgba(0,0,0,.5)}
+.calc::before,.calc::after{content:"";position:absolute;bottom:9px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c4 0,#d4b06a 30%,#6e5530 75%);box-shadow:0 1px 2px #000}
 .calc::before{left:10px}.calc::after{right:10px}
-.top{text-align:center;padding:4px 6px 12px}
-.top b{display:block;font:400 clamp(26px,7vw,34px)/1 "Pirata One",serif;color:var(--brass);text-shadow:0 2px 0 #000}
-.top span{font:500 11px/1.6 Cinzel,serif;letter-spacing:.3em;color:var(--mute)}
-.seal{position:absolute;top:96px;right:-18px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#b32626,#5e0d0d 70%);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.4);display:grid;place-items:center;font:400 22px "Pirata One",serif;color:#e8b2a0;z-index:2;transform:rotate(-8deg)}
-.seal::after{content:"PROBATUM";position:absolute;top:50px;left:10px;width:30px;height:78px;background:linear-gradient(90deg,#d9c79c,var(--parch),#cdb98a);clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);writing-mode:vertical-rl;font:700 9px/30px Cinzel,serif;color:var(--parch-ink);letter-spacing:.15em;text-align:center;z-index:-1}
-.lcd{background:#06120a;border:5px solid var(--brass2);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 0 2px #000;position:relative;overflow:hidden}
-.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none}
-.ind{display:flex;flex-direction:column;justify-content:space-between;font:20px/.8 VT323,monospace;color:var(--glow)}
+.top{text-align:center;padding:2px 6px 6px}
+.top b{display:block;font:400 clamp(28px,7vw,36px)/1 "Pirata One",PirataL,serif;color:var(--brass);text-shadow:0 1px 0 rgba(255,240,200,.25),0 -1px 0 #000,0 3px 4px rgba(0,0,0,.8)}
+.top span{font:500 11px/1.8 Cinzel,CinzelL,serif;letter-spacing:.3em;color:var(--mute)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px;min-height:34px}
+.tog{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--brass);font:600 13px "Noto Serif KR",NotoKRL,serif;cursor:pointer;padding:4px;min-height:34px}
+.tog i{position:relative;width:46px;height:24px;border-radius:12px;background:#0a0807;box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,220,160,.15)}
+.tog i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6e3ae,#a9884a 55%,#5e4520);box-shadow:0 2px 3px #000;transition:left .15s}
+.tog[aria-checked=true] i{background:#0f2a15;box-shadow:inset 0 2px 5px #000,0 0 8px rgba(141,255,158,.35)}
+.tog[aria-checked=true] i::after{left:24px}
+.tog:focus-visible{outline:2px solid var(--glow);border-radius:6px}
+.wb{display:none;gap:6px}
+.tauri.popup .wb{display:flex}
+.wb button{width:30px;height:30px;border-radius:50%;border:1px solid #5e4520;background:radial-gradient(circle at 40% 30%,#4a413b,#1a1513);color:var(--brass);font:700 15px/1 Cinzel,CinzelL,serif;cursor:pointer;box-shadow:0 2px 0 #000,inset 0 1px 0 rgba(255,220,160,.2)}
+.wb button.x{background:radial-gradient(circle at 40% 30%,#a82424,#4a0909);color:#f0c8b8}
+.lcd{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#0c2212,#040c06 80%);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;
+ box-shadow:inset 0 5px 12px rgba(0,0,0,.95),inset 0 -1px 0 rgba(141,255,158,.08),0 0 0 4px #4d3b20,0 0 0 6px #a9884a,0 0 0 8px #1a120a,0 2px 0 8px rgba(255,230,180,.15)}
+.lcd::before{content:"";position:absolute;inset:0;background:linear-gradient(168deg,rgba(255,255,255,.09) 0,rgba(255,255,255,0) 42%);pointer-events:none;z-index:1}
+.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px);pointer-events:none}
+.ind{display:flex;flex-direction:column;justify-content:space-between;font:20px/.8 VT323,VT323L,monospace;color:var(--glow)}
 .ind span{opacity:.1}.ind span.on{opacity:1;text-shadow:0 0 6px var(--glow)}
-.val{font:clamp(44px,12vw,60px)/1 VT323,ui-monospace,monospace;text-align:right;color:var(--glow);text-shadow:0 0 8px rgba(141,255,158,.6);white-space:nowrap;overflow:hidden;min-height:1em}
+.val{font:clamp(46px,12vw,60px)/1 VT323,VT323L,ui-monospace,monospace;text-align:right;color:var(--glow);text-shadow:0 0 8px rgba(141,255,158,.6),0 0 22px rgba(141,255,158,.2);white-space:nowrap;overflow:hidden;min-height:1em}
 .val.off{color:transparent;text-shadow:none}
-.sub{grid-column:2;font:17px/1 VT323,monospace;color:#5fbf6e;text-align:right;min-height:17px}
-.tilt{height:14px}
-@media(max-width:520px){.seal{right:-6px;top:84px;width:48px;height:48px}}
+.sub{grid-column:2;font:17px/1 VT323,VT323L,monospace;color:#5fbf6e;text-align:right;min-height:17px}
 </style>
 <main class="wrap">
-<h1>회계용 계산기</h1>
-<section class="calc" aria-label="계산기">
-  <div class="seal" aria-hidden="true">✠</div>
+<h1 class="nopop">회계용 계산기</h1>
+<div class="stage" id="stage">
+<section class="calc" id="calc" aria-label="계산기">
   <div class="top"><b>Calculus Machina</b><span>XII · NUMERI</span></div>
+  <div class="bar">
+    <button class="tog" id="popBtn" role="switch" aria-checked="false" title="계산기만 화면 위에 띄우기 (끌어서 이동, 모서리로 크기 조절)"><i></i><span>팝업 모드</span></button>
+    <div class="wb"><button id="minBtn" title="최소화" aria-label="최소화">–</button><button class="x" id="closeBtn" title="닫기" aria-label="닫기">×</button></div>
+  </div>
   <div class="lcd">
     <div class="ind" aria-hidden="true"><span id="iGT">GT</span><span id="iM">M</span><span id="iNeg">−</span><span id="iE">E</span></div>
     <div class="val" id="val" aria-live="polite">0.</div>
     <div class="sub" id="sub"></div>
   </div>
-  <div class="tilt"></div>
 <style>
-.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:10px;align-items:end;margin-bottom:14px}
-.sl{display:flex;flex-direction:column;gap:4px}
-.sl .lb{display:flex;justify-content:space-around;font:700 10px/1 Cinzel,serif;color:var(--brass)}
-.track{display:flex;background:#0a0807;border:1px solid var(--brass2);border-radius:4px;padding:3px;gap:2px}
-.track label{flex:1;position:relative;cursor:pointer}
-.track input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.track i{display:block;height:20px;border-radius:2px}
-.track input:checked+i{background:linear-gradient(180deg,#e8cf8c,#8a6a35);box-shadow:0 0 6px rgba(232,207,140,.5)}
-.track input:focus-visible+i{outline:2px solid var(--glow)}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:12px;align-items:end;margin:20px 0 16px}
+.slider{display:flex;flex-direction:column;gap:5px}
+.sl-lb{display:grid;font:700 10px/1 Cinzel,CinzelL,serif;color:var(--brass);text-align:center;text-shadow:0 1px 0 #000}
+.groove{position:relative;height:26px;border-radius:5px;background:linear-gradient(180deg,#050403,#16110e);box-shadow:inset 0 3px 6px #000,inset 0 -1px 0 rgba(255,220,160,.08),0 1px 0 rgba(255,220,160,.18);cursor:pointer;touch-action:none}
+.groove:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.knob{position:absolute;top:2px;bottom:2px;border-radius:4px;transition:left .06s cubic-bezier(.3,1.6,.6,1);
+ background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,rgba(255,255,255,.18) 2px 3px,transparent 3px 5px) center/50% 70% no-repeat,linear-gradient(180deg,#f8e8b8 0,#c9a45c 40%,#7a5b2c 100%);
+ box-shadow:0 3px 4px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,240,.7),inset 0 -2px 2px rgba(0,0,0,.35);cursor:grab}
+.knob.drag{cursor:grabbing}
 .pw{display:flex;gap:6px}
-.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.keys button,.pw button{font:700 19px/1 Cinzel,serif;color:var(--ink);background:linear-gradient(180deg,#3a3330,#1c1816);border:1px solid #4d3d26;border-radius:6px;min-height:50px;cursor:pointer;box-shadow:0 3px 0 #000,inset 0 1px 0 rgba(255,220,160,.15);transition:transform .05s,box-shadow .05s}
-.keys button:active,.pw button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-.keys button:focus-visible,.pw button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
-.pw button{min-height:38px;font-size:13px;padding:0 10px;background:linear-gradient(180deg,#c9a45c,#7a5b2c);color:#1a120a;border-color:#e8cf8c}
+.pw button{min-height:38px;padding:0 11px;font:700 13px/1 Cinzel,CinzelL,serif;color:#1a120a;border:0;border-radius:6px;cursor:pointer;background:linear-gradient(180deg,#f3dc9f,#c9a45c 45%,#7a5b2c);box-shadow:inset 0 1px 0 rgba(255,255,240,.7),0 3px 0 #3d2b14,0 5px 6px rgba(0,0,0,.6);transition:transform .05s,box-shadow .05s}
+.pw button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,240,.5),0 0 0 #3d2b14,0 1px 2px rgba(0,0,0,.6)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:12px;border-radius:12px;background:linear-gradient(180deg,#0b0908,#17120f);box-shadow:inset 0 4px 10px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,220,160,.1),0 1px 0 rgba(255,220,160,.15)}
+.keys button,.foot button{position:relative;font:700 19px/1 Cinzel,CinzelL,serif;color:#efe4cc;border:0;border-radius:8px;min-height:50px;cursor:pointer;text-shadow:0 -1px 0 #000;
+ background:radial-gradient(ellipse at 50% 18%,rgba(255,240,210,.16),rgba(255,240,210,0) 60%),linear-gradient(180deg,#4d443e 0%,#2c2622 55%,#1c1815 100%);
+ box-shadow:inset 0 1px 0 rgba(255,232,190,.3),inset 0 -3px 4px rgba(0,0,0,.55),0 4px 0 #0c0a09,0 5px 0 #000,0 9px 10px rgba(0,0,0,.65);transition:transform .05s,box-shadow .05s}
+.keys button:active,.keys button.hit,.foot button:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,232,190,.2),inset 0 -1px 3px rgba(0,0,0,.6),0 1px 0 #000,0 2px 3px rgba(0,0,0,.6)}
+.keys button:focus-visible,.foot button:focus-visible,.pw button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
 .keys .s{font-size:15px}
-.keys .o{background:linear-gradient(180deg,#a8843f,#5e4520);color:#1a120a;border-color:#e0c27e;font-size:24px}
-.keys .r{background:linear-gradient(180deg,#8e1b1b,#4a0909);border-color:#b33a3a}
+.keys .o{color:#1f150a;text-shadow:0 1px 0 rgba(255,240,200,.5);font-size:24px;background:radial-gradient(ellipse at 50% 18%,rgba(255,250,225,.5),rgba(255,250,225,0) 60%),linear-gradient(180deg,#e6c47c 0%,#b18c45 50%,#6e5530 100%);
+ box-shadow:inset 0 1px 0 rgba(255,250,225,.75),inset 0 -3px 4px rgba(60,35,10,.5),0 4px 0 #3d2b14,0 5px 0 #140c05,0 9px 10px rgba(0,0,0,.65)}
+.keys .r{background:radial-gradient(ellipse at 50% 18%,rgba(255,200,190,.28),rgba(255,200,190,0) 60%),linear-gradient(180deg,#b02a2a 0%,#781414 55%,#4a0909 100%);
+ box-shadow:inset 0 1px 0 rgba(255,190,180,.45),inset 0 -3px 4px rgba(0,0,0,.5),0 4px 0 #2a0505,0 5px 0 #000,0 9px 10px rgba(0,0,0,.65)}
 .keys .plus{grid-row:span 2;font-size:30px}
-.foot{display:flex;gap:8px;margin-top:14px}
-.foot button{flex:1;min-height:44px;font:600 15px "Noto Serif KR",serif;border-radius:6px;border:1px solid var(--brass2);background:#120e0c;color:var(--brass);cursor:pointer}
-.foot button:focus-visible{outline:2px solid var(--glow)}
+.foot{display:flex;gap:10px;margin-top:16px}
+.foot button{flex:1;min-height:42px;font:600 14px "Noto Serif KR",NotoKRL,serif;color:var(--brass)}
+.grip{display:none;position:absolute;right:4px;bottom:4px;width:22px;height:22px;cursor:nwse-resize;z-index:3;background:linear-gradient(135deg,transparent 0 50%,#a9884a 50% 58%,transparent 58% 66%,#a9884a 66% 74%,transparent 74% 82%,#a9884a 82% 90%,transparent 90%)}
+.tauri.popup .grip{display:block}
+.helpov{position:absolute;inset:14px;z-index:6;overflow:auto;border-radius:8px;padding:16px 18px;color:var(--parch-ink);background:linear-gradient(90deg,#cbb587,var(--parch) 6%,var(--parch) 94%,#cbb587);box-shadow:0 10px 30px rgba(0,0,0,.8);-webkit-user-select:text;user-select:text}
+.helpov[hidden]{display:none}
+.helpov h2{font:700 18px Cinzel,CinzelL,"Noto Serif KR",NotoKRL,serif;color:var(--blood);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.helpov h2 button{min-height:36px;padding:0 12px;border:1px solid var(--blood);background:transparent;color:var(--blood);border-radius:4px;font:600 14px "Noto Serif KR",NotoKRL,serif;cursor:pointer}
+.helpov dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:13.5px}
+.helpov dt{font-weight:600;white-space:nowrap;color:var(--blood)}.helpov dd{margin:0;color:#4a3724}
 </style>
   <div class="sw">
-    <div class="sl"><div class="lb"><span>CUT</span><span>UP</span><span>5/4</span></div>
-      <div class="track" role="radiogroup" aria-label="반올림 방식" id="rnd"></div></div>
-    <div class="sl"><div class="lb"><span>F</span><span>4</span><span>2</span><span>1</span><span>0</span><span>ADD2</span></div>
-      <div class="track" role="radiogroup" aria-label="소수점 자릿수" id="dec"></div></div>
+    <div class="slider" id="rnd"></div>
+    <div class="slider" id="dec"></div>
     <div class="pw"><button data-k="ON">ON</button><button data-k="OFF">OFF</button></div>
   </div>
   <div class="keys" id="keys">
@@ -92,45 +130,53 @@ h1{font:700 clamp(26px,4vw,36px)/1.1 Cinzel,"Noto Serif KR",serif;margin:0 0 4px
     <button data-k="0">0</button><button data-k="00">00</button><button data-k=".">·</button><button class="o" data-k="=">=</button>
   </div>
   <div class="foot"><button id="copy">결과 복사</button><button id="helpBtn">사용법</button></div>
+  <div class="grip" id="grip" title="끌어서 크기 조절" aria-hidden="true"></div>
+  <div class="helpov" id="help" hidden>
+    <h2>사용법 <button id="helpClose">닫기</button></h2>
+    <dl>
+      <dt>팝업 모드</dt><dd>켜면 계산기만 화면 맨 위에 떠요. 빈 곳을 끌어 옮기고, 오른쪽 아래 모서리를 끌어 크기를 바꿔요. 끄면 원래 창으로 돌아가요.</dd>
+      <dt>÷ … MU</dt><dd>원가 ÷ 마진율 MU → 판매가. MU 한 번 더 → 이익. 예: 7,000 ÷ 30 MU → 10,000 → 3,000</dd>
+      <dt>− … MU</dt><dd>새 값 − 이전 값 MU → 증감률(%). 예: 120 − 100 MU → 20</dd>
+      <dt>× … MU</dt><dd>원가 × 마크업률 MU → 원가에 % 붙인 값. 예: 10,000 × 20 MU → 12,000</dd>
+      <dt>× … %</dt><dd>a × b % → a의 b%. 예: 50,000 × 10 % → 5,000</dd>
+      <dt>÷ … %</dt><dd>a ÷ b % → a가 b의 몇 %인지. 예: 30 ÷ 120 % → 25</dd>
+      <dt>+ / − … %</dt><dd>할증·할인. 예: 10,000 + 10 % → 11,000 / 10,000 − 20 % → 8,000</dd>
+      <dt>GT</dt><dd>= 과 % 결과가 쌓인 총합계. 연속 두 번 누르면 0으로 초기화</dd>
+      <dt>M+ M− MR MC</dt><dd>메모리 더하기·빼기·불러오기·지우기. 계산 중이면 결과를 먼저 낸 뒤 반영</dd>
+      <dt>▶ · C · AC</dt><dd>▶ 마지막 자리 지우기 · C 입력값만 지움 · AC 계산 전체 지움(메모리·GT 유지)</dd>
+      <dt>= 반복</dt><dd>= 을 계속 누르면 마지막 연산 반복(곱셈은 앞의 수 고정)</dd>
+      <dt>슬라이더</dt><dd>손잡이를 끌면 칸마다 딱딱 걸리며 움직여요. CUT 버림 · UP 올림 · 5/4 반올림 / F 그대로 · 4·2·1·0 소수 자리 · ADD2 점 없이 친 숫자를 +/− 할 때 소수 2자리(1250 → 12.50)</dd>
+      <dt>키보드</dt><dd>숫자 · + − * / · Enter · Backspace(▶) · Delete(C) · Esc(AC) · %</dd>
+    </dl>
+  </div>
 </section>
+</div>
 <style>
 .side{display:grid;gap:18px}
-.tape,.help{background:linear-gradient(90deg,#cbb587,var(--parch) 8%,var(--parch) 92%,#cbb587);color:var(--parch-ink);border-radius:4px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6);position:relative}
-.tape::before,.tape::after{content:"";position:absolute;left:-6px;right:-6px;height:14px;border-radius:7px;background:linear-gradient(180deg,#8a6a35,#3d2b14)}
-.tape::before{top:-7px}.tape::after{bottom:-7px}
+.tape{background:linear-gradient(90deg,#cbb587,var(--parch) 8%,var(--parch) 92%,#cbb587);color:var(--parch-ink);border-radius:4px;padding:20px 20px 18px;box-shadow:0 14px 34px rgba(0,0,0,.65);position:relative;-webkit-user-select:text;user-select:text}
+.tape::before,.tape::after{content:"";position:absolute;left:-7px;right:-7px;height:16px;border-radius:8px;background:linear-gradient(180deg,#b8954f,#6e5530 50%,#2e200e);box-shadow:0 3px 5px rgba(0,0,0,.6)}
+.tape::before{top:-8px}.tape::after{bottom:-8px}
 .th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:2px solid var(--blood);padding-bottom:6px}
-.th h2,.help h2{font:700 19px/1.2 Cinzel,"Noto Serif KR",serif;margin:0;color:var(--blood)}
-.th button{min-height:40px;font:600 14px "Noto Serif KR",serif;padding:0 12px;background:transparent;color:var(--blood);border:1px solid var(--blood);border-radius:4px;cursor:pointer}
-ol{list-style:none;margin:0;padding:0;max-height:52vh;overflow-y:auto}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid rgba(43,29,18,.2);font:20px/1.1 VT323,monospace;cursor:pointer}
+.th h2{font:700 19px/1.2 Cinzel,CinzelL,"Noto Serif KR",NotoKRL,serif;margin:0;color:var(--blood)}
+.th button{min-height:40px;font:600 14px "Noto Serif KR",NotoKRL,serif;padding:0 12px;background:transparent;color:var(--blood);border:1px solid var(--blood);border-radius:4px;cursor:pointer}
+ol{list-style:none;margin:0;padding:0;max-height:56vh;overflow-y:auto}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid rgba(43,29,18,.2);font:20px/1.1 VT323,VT323L,monospace;cursor:pointer}
 li .e{color:#6b5338;overflow-wrap:anywhere}li .r{text-align:right;white-space:nowrap;color:var(--parch-ink)}
-li.empty{font:15px "Noto Serif KR",serif;color:#6b5338;cursor:default}
-.help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:14px}
-.help dt{font-weight:600;white-space:nowrap;color:var(--blood)}.help dd{margin:0;color:#4a3724}
-.help[hidden]{display:none}
+li.empty{font:15px "Noto Serif KR",NotoKRL,serif;color:#6b5338;cursor:default}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{max-width:470px}}
+@media(max-width:520px){.keys{gap:8px;padding:9px}}
+/* 팝업 모드: 계산기만 */
+body.popup{overflow:hidden}
+body.tauri.popup{background:transparent}
+body.popup .nopop{display:none}
+body.popup .wrap{display:block;padding:0;max-width:none}
+body.popup .stage{position:fixed;inset:0;display:grid;place-items:center;padding:0;overflow:hidden;max-width:none}
+body.popup .calc{position:absolute;left:50%;top:50%;width:440px}
 </style>
-<div class="side">
+<div class="side nopop">
 <section class="tape" aria-label="계산 기록">
   <div class="th"><h2>계산 기록</h2><button id="clr">기록 지우기</button></div>
   <ol id="log"></ol>
-</section>
-<section class="help" id="help" hidden>
-  <h2>사용법</h2>
-  <dl>
-    <dt>÷ … MU</dt><dd>원가 ÷ 마진율 MU → 판매가. MU를 한 번 더 누르면 이익 금액. 예: 7,000 ÷ 30 MU → 10,000 → MU → 3,000</dd>
-    <dt>− … MU</dt><dd>새 값 − 이전 값 MU → 증감률(%). 예: 120 − 100 MU → 20</dd>
-    <dt>× … MU</dt><dd>원가 × 마크업률 MU → 원가에 % 붙인 값. 예: 10,000 × 20 MU → 12,000</dd>
-    <dt>× … %</dt><dd>a × b % → a의 b%. 예: 50,000 × 10 % → 5,000</dd>
-    <dt>÷ … %</dt><dd>a ÷ b % → a가 b의 몇 %인지. 예: 30 ÷ 120 % → 25</dd>
-    <dt>+ / − … %</dt><dd>할증·할인. 예: 10,000 + 10 % → 11,000 / 10,000 − 20 % → 8,000</dd>
-    <dt>GT</dt><dd>= 과 % 결과가 자동으로 쌓인 총합계. GT를 연속 두 번 누르면 0으로 초기화</dd>
-    <dt>M+ M− MR MC</dt><dd>메모리에 더하기·빼기·불러오기·지우기. 계산 중이면 결과를 먼저 낸 뒤 반영</dd>
-    <dt>▶</dt><dd>입력 중인 숫자 마지막 자리 지우기</dd>
-    <dt>C / AC</dt><dd>C: 지금 입력값만 지움 · AC: 계산 전체 지움(메모리·GT는 유지)</dd>
-    <dt>= 반복</dt><dd>= 을 계속 누르면 마지막 연산을 반복(정수 계산)</dd>
-    <dt>스위치</dt><dd>CUT 버림 · UP 올림 · 5/4 반올림 / F 그대로 · 4·2·1·0 소수 자리 · ADD2 점 없이 친 숫자를 +/− 할 때 자동으로 소수 2자리(1250 → 12.50)</dd>
-    <dt>키보드</dt><dd>숫자 · + − * / · Enter · Backspace(▶) · Delete(C) · Esc(AC) · %</dd>
-  </dl>
 </section>
 </div>
 </main>
@@ -138,11 +184,13 @@ li.empty{font:15px "Noto Serif KR",serif;color:#6b5338;cursor:default}
 {
 const $=id=>document.getElementById(id);
 const SYM={'+':'+','-':'−','*':'×','/':'÷'};
-const RND=[['CUT','버림'],['UP','올림'],['54','반올림']],DEC=[['F','그대로'],['4','4자리'],['2','2자리'],['1','1자리'],['0','0자리'],['ADD2','ADD2']];
+const RND=[['CUT','CUT','버림'],['UP','UP','올림'],['54','5/4','반올림']];
+const DEC=[['F','F','소수 그대로'],['4','4','소수 4자리'],['2','2','소수 2자리'],['1','1','소수 1자리'],['0','0','정수'],['ADD2','ADD2','자동 소수 2자리']];
 const S={cur:'0',has:false,typing:false,acc:null,op:null,lastOp:null,lastB:null,mem:0,gt:0,err:false,off:false,mu:null,gtPress:false,rnd:'54',dec:'F'};
-let log=[];
-try{const p=JSON.parse(localStorage.getItem('acalc2')||'{}');for(const k of['mem','gt','rnd','dec'])if(p[k]!==undefined)S[k]=p[k];log=JSON.parse(localStorage.getItem('acalc-log')||'[]')}catch(e){}
+let log=[],UI={popup:false,popW:380,normal:null};
+try{const p=JSON.parse(localStorage.getItem('acalc2')||'{}');for(const k of['mem','gt','rnd','dec'])if(p[k]!==undefined)S[k]=p[k];log=JSON.parse(localStorage.getItem('acalc-log')||'[]');Object.assign(UI,JSON.parse(localStorage.getItem('acalc-ui')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('acalc2',JSON.stringify({mem:S.mem,gt:S.gt,rnd:S.rnd,dec:S.dec}));localStorage.setItem('acalc-log',JSON.stringify(log.slice(0,200)))}catch(e){}};
+const saveUI=()=>{try{localStorage.setItem('acalc-ui',JSON.stringify(UI))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=n=>Math.round(n*1e10)/1e10;
 function places(){return S.dec==='F'?null:S.dec==='ADD2'?2:+S.dec}
@@ -236,20 +284,107 @@ function render(){
   $('sub').textContent=S.off?'':S.err?'오류 — C 또는 AC':(S.sub||(S.op&&S.acc!==null?fmt(S.acc)+' '+SYM[S.op]:''));
   $('log').innerHTML=log.length?log.map((x,i)=>`<li data-i="${i}" tabindex="0"><span class="e">${esc(x.e)}</span><span class="r">${esc(fmt(x.r))}</span></li>`).join(''):'<li class="empty">아직 계산 기록이 없습니다.</li>';
 }
-function track(el,list,keyName){el.innerHTML=list.map(([v,l])=>`<label title="${l}"><input type="radio" name="${keyName}" value="${v}" aria-label="${l}" ${S[keyName]===v?'checked':''}><i></i></label>`).join('');
-  el.addEventListener('change',e=>{S[keyName]=e.target.value;save();render()})}
-track($('rnd'),RND,'rnd');track($('dec'),DEC,'dec');
-document.querySelector('.calc').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
+
+/* 실제로 끌어서 움직이는 슬라이드 스위치 */
+function slider(el,opts,name,title){
+  const n=opts.length;
+  el.innerHTML=`<div class="sl-lb" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${opts.map(o=>`<span>${o[1]}</span>`).join('')}</div><div class="groove" role="slider" tabindex="0" aria-label="${title}" aria-valuemin="0" aria-valuemax="${n-1}"><div class="knob" style="width:calc(${100/n}% - 4px)"></div></div>`;
+  const g=el.querySelector('.groove'),kn=el.querySelector('.knob');
+  const idx=()=>Math.max(0,opts.findIndex(o=>o[0]===S[name]));
+  const place=i=>{kn.style.left=`calc(${i*100/n}% + 2px)`;g.setAttribute('aria-valuenow',i);g.setAttribute('aria-valuetext',opts[i][2])};
+  const set=i=>{i=Math.max(0,Math.min(n-1,i));S[name]=opts[i][0];place(i);save();render()};
+  let drag=null,ac=null;
+  function tick(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(500,t+.025);gn.gain.setValueAtTime(.08,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.035);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+.04)}catch(e){}}
+  const at=x=>{const r=g.getBoundingClientRect();return Math.max(0,Math.min(n-1,Math.floor((x-r.left)/(r.width/n))))};
+  function step(i){if(i===idx())return;set(i);tick()}
+  g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();g.focus();drag=true;g.setPointerCapture(e.pointerId);kn.classList.add('drag');step(at(e.clientX))});
+  g.addEventListener('pointermove',e=>{if(drag)step(at(e.clientX))});
+  const end=()=>{drag=false;kn.classList.remove('drag')};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d){e.preventDefault();e.stopPropagation();step(Math.max(0,Math.min(n-1,idx()+d)))}else if(e.key==='Home'){e.preventDefault();step(0)}else if(e.key==='End'){e.preventDefault();step(n-1)}});
+  place(idx());
+}
+slider($('rnd'),RND,'rnd','반올림 방식');slider($('dec'),DEC,'dec','소수점 자릿수');
+
+/* 팝업 모드 (Tauri 앱에서는 창 자체를 테두리 없는 항상-위 창으로 바꿈) */
+const T=window.__TAURI__,isT=!!(T&&T.window);
+const win=isT?T.window.getCurrentWindow():null;
+const LS=isT?((T.dpi&&T.dpi.LogicalSize)||T.window.LogicalSize):null;
+if(isT)document.body.classList.add('tauri');
+const calcEl=$('calc'),PAD=26;
+function dims(){const t=calcEl.style.transform;calcEl.style.transform='none';const w=calcEl.offsetWidth,h=calcEl.offsetHeight;calcEl.style.transform=t;return {w,h}}
+const ratio=()=>{const d=dims();return (d.h+PAD*2)/(d.w+PAD*2)};
+function fit(){
+  if(!document.body.classList.contains('popup')){calcEl.style.transform='';return}
+  const d=dims();const k=Math.min((innerWidth-PAD*2)/d.w,(innerHeight-PAD*2)/d.h);
+  calcEl.style.transform=`translate(-50%,-50%) scale(${Math.max(.2,k)})`;
+}
+async function setPopup(on,init){
+  document.body.classList.toggle('popup',on);
+  $('popBtn').setAttribute('aria-checked',String(on));
+  UI.popup=on;
+  fit();
+  if(isT){try{
+    if(on){
+      if(!init){const s=await win.innerSize(),f=await win.scaleFactor();UI.normal={w:Math.round(s.width/f),h:Math.round(s.height/f)}}
+      await win.setDecorations(false);
+      try{await win.setShadow(false)}catch(e){}
+      await win.setAlwaysOnTop(true);
+      await win.setMinSize(new LS(180,240));
+      const w=UI.popW||380;await win.setSize(new LS(w,Math.round(w*ratio())));
+    }else{
+      await win.setAlwaysOnTop(false);
+      await win.setDecorations(true);
+      try{await win.setShadow(true)}catch(e){}
+      await win.setMinSize(new LS(360,480));
+      const n=UI.normal||{w:1000,h:800};await win.setSize(new LS(n.w,n.h));
+      await win.center();
+    }
+  }catch(e){console.error(e)}}
+  saveUI();fit();
+}
+$('popBtn').addEventListener('click',()=>setPopup(!document.body.classList.contains('popup')));
+let rt=null;
+addEventListener('resize',()=>{
+  fit();
+  if(!isT||!document.body.classList.contains('popup'))return;
+  clearTimeout(rt);
+  rt=setTimeout(async()=>{
+    UI.popW=Math.round(innerWidth);saveUI();
+    const h=Math.round(innerWidth*ratio());
+    if(Math.abs(innerHeight-h)>6){try{await win.setSize(new LS(Math.round(innerWidth),h))}catch(e){}}
+  },450);
+});
+/* 팝업에서 계산기 빈 곳을 끌면 창 이동, 모서리 손잡이로 크기 조절 */
+calcEl.addEventListener('mousedown',e=>{
+  if(!isT||e.button!==0||!document.body.classList.contains('popup'))return;
+  if(e.target.closest('button,.groove,.grip,.helpov,input,a'))return;
+  e.preventDefault();win.startDragging().catch(()=>{});
+});
+$('grip').addEventListener('mousedown',e=>{if(!isT||e.button!==0)return;e.preventDefault();e.stopPropagation();win.startResizeDragging('SouthEast').catch(()=>{})});
+$('minBtn').addEventListener('click',()=>isT&&win.minimize());
+$('closeBtn').addEventListener('click',()=>isT&&win.close());
+
+/* 키 입력 */
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
+document.querySelector('.pw').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
+const keyBtn=k=>document.querySelector(`#keys button[data-k="${CSS.escape(k)}"]`);
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('.groove'))return;
   const m={Enter:'=','=':'=',Backspace:'BS',Escape:'AC',Delete:'C',',':'.'}[e.key]||e.key;
-  if(/^\d$/.test(m)||(m.length===1&&'+-*/.%'.includes(m))||['=','BS','AC','C'].includes(m)){e.preventDefault();key(m)}
+  if(/^\d$/.test(m)||(m.length===1&&'+-*/.%'.includes(m))||['=','BS','AC','C'].includes(m)){
+    e.preventDefault();key(m);
+    const b=keyBtn(m);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90)}
+  }
 });
 $('log').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li||S.off)return;S.cur=String(log[li.dataset.i].r);S.has=true;S.typing=false;S.err=false;render()});
 $('clr').addEventListener('click',()=>{log=[];save();render()});
-$('helpBtn').addEventListener('click',()=>{const h=$('help');h.hidden=!h.hidden;if(!h.hidden)h.scrollIntoView({block:'nearest'})});
+$('helpBtn').addEventListener('click',()=>{$('help').hidden=false});
+$('helpClose').addEventListener('click',()=>{$('help').hidden=true});
 $('copy').addEventListener('click',async()=>{const t=(($('iNeg').classList.contains('on')?'-':'')+$('val').textContent).replace(/,/g,'').replace(/\.$/,'');const b=$('copy');try{await navigator.clipboard.writeText(t);b.textContent='복사됨: '+t}catch(e){b.textContent='복사할 수 없음'}setTimeout(()=>b.textContent='결과 복사',1600)});
 render();
+if(UI.popup)requestAnimationFrame(()=>setPopup(true,true));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 }
 </script>
 </body>
