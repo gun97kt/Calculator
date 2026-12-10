@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회계용 계산기</title>
+<meta name="claude:search" content="12자리 탁상 회계 계산기를 화면으로 옮긴 계산기입니다. MU(마진율), 퍼센트, 루트, GT 총합계, 메모리(MC·MR·M−·M+), 반올림(CUT·UP·5/4)과 소수점 자릿수(F·4·2·1·0·ADD2) 스위치를 지원합니다. 은색 본체에 짙은 키, 회색 LCD 표시창이 있고 옆에 계산 기록 테이프가 붙어 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 정확한 사무용 도구
+   IDEA: 은색 12자리 탁상 회계 계산기 + 영수증 테이프
+   PICTURE: 계산기 본체 그 자체 — LCD, 슬라이드 스위치 2개, 5열 키패드
+   COLOUR and TYPE: 은색 본체, 짙은 회색 키, 와인색 C/AC, 회녹색 LCD; Geist + Share Tech Mono
+   LAYOUT: 넓은 화면은 계산기 | 테이프, 좁은 화면은 위아래 */
+:root{color-scheme:light dark;--bg:light-dark(#e6e7ea,#121315);--ink:light-dark(#111,#eee);--mute:light-dark(#62666d,#9a9ea6);--line:light-dark(#d0d2d6,#33363b);--paper:light-dark(#fffefb,#202225)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,10px);display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;grid-column:1/-1}
+.calc{background:linear-gradient(180deg,#5a5c60 0 30%,#d9dbde 30%,#c4c6ca);border-radius:22px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4);color:#111}
+.top{display:flex;justify-content:space-between;align-items:center;color:#e8e8e8;font-size:12px;padding:2px 6px 10px;letter-spacing:.02em}
+.top b{font-size:13px}
+.lcd{background:linear-gradient(180deg,#b9c0b4,#a9b1a4);border:6px solid #3d3f43;border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
+.ind{display:flex;flex-direction:column;justify-content:space-between;font:600 10px/1 Geist,sans-serif;color:#1c1f1a}
+.ind span{opacity:.08}.ind span.on{opacity:.85}
+.val{font:clamp(34px,10vw,50px)/1.1 "Share Tech Mono",ui-monospace,monospace;text-align:right;color:#141812;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;min-height:1.1em}
+.val.off{color:transparent}
+.sub{grid-column:2;font:12px/1.2 "Share Tech Mono",monospace;color:#3b4237;text-align:right;min-height:14px}
+.tilt{text-align:center;font-size:10px;letter-spacing:.2em;color:#ddd;margin:6px 0 10px}
+</style>
+<main class="wrap">
+<h1>회계용 계산기</h1>
+<section class="calc" aria-label="계산기">
+  <div class="top"><b>ACCOUNTING</b><span>12 DIGITS</span></div>
+  <div class="lcd">
+    <div class="ind" aria-hidden="true"><span id="iGT">GT</span><span id="iM">M</span><span id="iNeg">−</span><span id="iE">E</span></div>
+    <div class="val" id="val" aria-live="polite">0.</div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="tilt">TILT DISPLAY</div>
+<style>
+.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:10px;align-items:end;margin-bottom:12px}
+.sl{display:flex;flex-direction:column;gap:3px}
+.sl .lb{display:flex;justify-content:space-around;font:600 10px/1 Geist,sans-serif;color:#222}
+.track{display:flex;background:#2b2d30;border-radius:6px;padding:3px;gap:2px}
+.track label{flex:1;position:relative;cursor:pointer}
+.track input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.track i{display:block;height:20px;border-radius:4px}
+.track input:checked+i{background:linear-gradient(180deg,#f2f2f2,#a9abaf);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.track input:focus-visible+i{outline:2px solid #ff4f00}
+.pw{display:flex;gap:6px}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.keys button,.pw button{font:500 19px/1 Geist,sans-serif;color:#fff;background:linear-gradient(180deg,#4a4d52,#2c2e32);border:0;border-radius:9px;min-height:50px;cursor:pointer;box-shadow:0 3px 0 #17181a,0 4px 6px rgba(0,0,0,.3);transition:transform .05s,box-shadow .05s}
+.keys button:active,.pw button:active{transform:translateY(2px);box-shadow:0 1px 0 #17181a}
+.keys button:focus-visible,.pw button:focus-visible{outline:3px solid #ff4f00;outline-offset:2px}
+.pw button{min-height:38px;font-size:15px;padding:0 12px;background:linear-gradient(180deg,#f4f4f5,#cfd1d4);color:#111;box-shadow:0 3px 0 #8f9195}
+.keys .s{font-size:16px}
+.keys .r{background:linear-gradient(180deg,#9a3b52,#6e2238);box-shadow:0 3px 0 #3e1220,0 4px 6px rgba(0,0,0,.3)}
+.keys .plus{grid-row:span 2;font-size:28px}
+.foot{display:flex;gap:8px;margin-top:12px}
+.foot button{flex:1;min-height:44px;font:500 15px Geist,sans-serif;border-radius:10px;border:1px solid #9a9ca0;background:rgba(255,255,255,.5);color:#111;cursor:pointer}
+</style>
+  <div class="sw">
+    <div class="sl"><div class="lb"><span>CUT</span><span>UP</span><span>5/4</span></div>
+      <div class="track" role="radiogroup" aria-label="반올림 방식" id="rnd"></div></div>
+    <div class="sl"><div class="lb"><span>F</span><span>4</span><span>2</span><span>1</span><span>0</span><span>ADD2</span></div>
+      <div class="track" role="radiogroup" aria-label="소수점 자릿수" id="dec"></div></div>
+    <div class="pw"><button data-k="ON">ON</button><button data-k="OFF">OFF</button></div>
+  </div>
+  <div class="keys" id="keys">
+    <button class="s" data-k="MU">MU</button><button data-k="%">%</button><button data-k="SQ">√</button><button data-k="BS" aria-label="한 자리 지우기">▶</button><button class="s" data-k="GT">GT</button>
+    <button class="s" data-k="MC">MC</button><button class="s" data-k="MR">MR</button><button class="s" data-k="M-">M−</button><button class="s" data-k="M+">M+</button><button data-k="/">÷</button>
+    <button data-k="NEG" aria-label="부호 바꾸기">+/−</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="*">×</button>
+    <button class="r" data-k="C">C</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-">−</button>
+    <button class="r" data-k="AC">AC</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="plus" data-k="+">+</button>
+    <button data-k="0">0</button><button data-k="00">00</button><button data-k=".">·</button><button data-k="=">=</button>
+  </div>
+  <div class="foot"><button id="copy">결과 복사</button><button id="helpBtn">사용법</button></div>
+</section>
+<style>
+.side{display:grid;gap:16px}
+.tape,.help{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.th h2,.help h2{font-size:17px;margin:0;font-weight:600}
+.th button{min-height:40px;font:14px Geist,sans-serif;padding:0 12px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+ol{list-style:none;margin:0;padding:0;max-height:52vh;overflow-y:auto}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px dashed var(--line);font:15px "Share Tech Mono",monospace;cursor:pointer}
+li .e{color:var(--mute);overflow-wrap:anywhere}li .r{text-align:right;white-space:nowrap}
+li.empty{font-family:Geist,sans-serif;color:var(--mute);cursor:default}
+.help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:14px}
+.help dt{font-weight:600;white-space:nowrap}.help dd{margin:0;color:var(--mute)}
+.help[hidden]{display:none}
+</style>
+<div class="side">
+<section class="tape" aria-label="계산 기록">
+  <div class="th"><h2>계산 기록</h2><button id="clr">기록 지우기</button></div>
+  <ol id="log"></ol>
+</section>
+<section class="help" id="help" hidden>
+  <h2>사용법</h2>
+  <dl>
+    <dt>÷ … MU</dt><dd>원가 ÷ 마진율 MU → 판매가. MU를 한 번 더 누르면 이익 금액. 예: 7,000 ÷ 30 MU → 10,000 → MU → 3,000</dd>
+    <dt>− … MU</dt><dd>새 값 − 이전 값 MU → 증감률(%). 예: 120 − 100 MU → 20</dd>
+    <dt>× … MU</dt><dd>원가 × 마크업률 MU → 원가에 % 붙인 값. 예: 10,000 × 20 MU → 12,000</dd>
+    <dt>× … %</dt><dd>a × b % → a의 b%. 예: 50,000 × 10 % → 5,000</dd>
+    <dt>÷ … %</dt><dd>a ÷ b % → a가 b의 몇 %인지. 예: 30 ÷ 120 % → 25</dd>
+    <dt>+ / − … %</dt><dd>할증·할인. 예: 10,000 + 10 % → 11,000 / 10,000 − 20 % → 8,000</dd>
+    <dt>GT</dt><dd>= 과 % 결과가 자동으로 쌓인 총합계. GT를 연속 두 번 누르면 0으로 초기화</dd>
+    <dt>M+ M− MR MC</dt><dd>메모리에 더하기·빼기·불러오기·지우기. 계산 중이면 결과를 먼저 낸 뒤 반영</dd>
+    <dt>▶</dt><dd>입력 중인 숫자 마지막 자리 지우기</dd>
+    <dt>C / AC</dt><dd>C: 지금 입력값만 지움 · AC: 계산 전체 지움(메모리·GT는 유지)</dd>
+    <dt>= 반복</dt><dd>= 을 계속 누르면 마지막 연산을 반복(정수 계산)</dd>
+    <dt>스위치</dt><dd>CUT 버림 · UP 올림 · 5/4 반올림 / F 그대로 · 4·2·1·0 소수 자리 · ADD2 점 없이 친 숫자를 +/− 할 때 자동으로 소수 2자리(1250 → 12.50)</dd>
+    <dt>키보드</dt><dd>숫자 · + − * / · Enter · Backspace(▶) · Delete(C) · Esc(AC) · %</dd>
+  </dl>
+</section>
+</div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SYM={'+':'+','-':'−','*':'×','/':'÷'};
+const RND=[['CUT','버림'],['UP','올림'],['54','반올림']],DEC=[['F','그대로'],['4','4자리'],['2','2자리'],['1','1자리'],['0','0자리'],['ADD2','ADD2']];
+const S={cur:'0',has:false,typing:false,acc:null,op:null,lastOp:null,lastB:null,mem:0,gt:0,err:false,off:false,mu:null,gtPress:false,rnd:'54',dec:'F'};
+let log=[];
+try{const p=JSON.parse(localStorage.getItem('acalc2')||'{}');for(const k of['mem','gt','rnd','dec'])if(p[k]!==undefined)S[k]=p[k];log=JSON.parse(localStorage.getItem('acalc-log')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('acalc2',JSON.stringify({mem:S.mem,gt:S.gt,rnd:S.rnd,dec:S.dec}));localStorage.setItem('acalc-log',JSON.stringify(log.slice(0,200)))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>Math.round(n*1e10)/1e10;
+function places(){return S.dec==='F'?null:S.dec==='ADD2'?2:+S.dec}
+function rnd(n){
+  const d=places();if(d===null)return R(n);
+  const f=10**d,x=R(Math.abs(n)*f),s=Math.sign(n);
+  const r=S.rnd==='CUT'?Math.floor(x):S.rnd==='UP'?Math.ceil(x):Math.round(x);
+  return s*r/f;
+}
+function fmt(n){
+  if(!isFinite(n))return 'E';
+  const a=Math.abs(n),d=places();
+  let s;
+  if(d===null){const id=Math.max(1,String(Math.trunc(a)).length);s=a.toLocaleString('en-US',{maximumFractionDigits:Math.max(0,Math.min(10,12-id))})}
+  else s=a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  return s.includes('.')?s:s+'.';
+}
+function fmtEntry(str){const a=str.replace('-','');const [i,d]=a.split('.');return (+i).toLocaleString('en-US')+'.'+(d||'')}
+const shown=()=>S.has?+S.cur:S.acc!==null?S.acc:+S.cur;
+function entryVal(ctxOp){let v=+S.cur;if(S.dec==='ADD2'&&!S.cur.includes('.')&&(ctxOp==='+'||ctxOp==='-'))v=v/100;return v}
+function check(r){if(!isFinite(r)||Math.abs(r)>=1e12){S.err=true;return false}return true}
+function setResult(r,e){S.acc=null;S.op=null;S.cur=String(r);S.has=false;S.typing=false;S.res=r;if(e){log.unshift({e,r});}save()}
+function calc(a,op,b){return op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b}
+function finish(r,e,addGT=true){r=rnd(r);if(!check(r))return;if(addGT)S.gt=R(S.gt+r);setResult(r,e);S.disp=r}
+function key(k){
+  if(S.off&&k!=='ON')return;
+  const wasGT=S.gtPress;S.gtPress=false;
+  const prevMu=S.mu;if(k!=='MU')S.mu=null;
+  S.disp=undefined;S.sub='';
+  if(S.err&&!['C','AC','ON','OFF'].includes(k))return render();
+  if(/^\d$/.test(k)||k==='00'){
+    if(!S.typing){S.cur=k==='00'?'0':k;S.typing=true;S.has=true}
+    else{const digits=S.cur.replace(/[-.]/g,'').length;if(digits+k.length>12)return render();S.cur=S.cur==='0'?(k==='00'?'0':k):S.cur==='-0'?'-'+k:S.cur+k}
+  }
+  else if(k==='.'){if(!S.typing){S.cur='0.';S.typing=true;S.has=true}else if(!S.cur.includes('.'))S.cur+='.'}
+  else if(k==='BS'){if(S.typing){S.cur=S.cur.slice(0,-1);if(S.cur===''||S.cur==='-')S.cur='0'}}
+  else if(k==='NEG'){if(S.typing)S.cur=S.cur.startsWith('-')?S.cur.slice(1):'-'+S.cur;else{S.cur=String(-shown());S.has=true}}
+  else if(k==='C'){S.cur='0';S.has=false;S.typing=false;S.err=false;if(S.op===null)S.acc=null}
+  else if(k==='AC'||k==='ON'){Object.assign(S,{cur:'0',has:false,typing:false,acc:null,op:null,lastOp:null,lastB:null,err:false,off:false})}
+  else if(k==='OFF'){Object.assign(S,{cur:'0',has:false,typing:false,acc:null,op:null,err:false,off:true})}
+  else if(SYM[k]){
+    if(S.has&&S.acc!==null&&S.op){const r=rnd(calc(S.acc,S.op,entryVal(S.op)));if(!check(r))return render();S.acc=r}
+    else if(S.has||S.acc===null)S.acc=S.has?entryVal(k):+S.cur;
+    S.op=k;S.has=false;S.typing=false;S.sub=fmt(S.acc)+' '+SYM[k];
+  }
+  else if(k==='='){
+    if(S.op){const a=S.acc,b=S.has?entryVal(S.op):a;S.lastOp=S.op;S.lastB=S.op==='*'?a:b;finish(calc(a,S.op,b),`${fmt(a)} ${SYM[S.op]} ${fmt(b)} =`)}
+    else if(S.lastOp){const a=shown(),b=S.lastB;finish(calc(a,S.lastOp,b),`${fmt(a)} ${SYM[S.lastOp]} ${fmt(b)} = (반복)`)}
+  }
+  else if(k==='%'){
+    if(S.op&&S.acc!==null){const a=S.acc,b=S.has?+S.cur:a;let r,e;
+      if(S.op==='*'){r=a*b/100;e=`${fmt(a)} × ${fmt(b)} %`}
+      else if(S.op==='/'){r=a/b*100;e=`${fmt(a)} ÷ ${fmt(b)} % (비율)`}
+      else if(S.op==='+'){r=a+a*b/100;e=`${fmt(a)} + ${fmt(b)} % (할증)`}
+      else{r=a-a*b/100;e=`${fmt(a)} − ${fmt(b)} % (할인)`}
+      finish(r,e)}
+  }
+  else if(k==='MU'){
+    if(S.op&&S.acc!==null&&S.has){const a=S.acc,b=+S.cur;let r,e,p=null;
+      if(S.op==='/'){r=a/(1-b/100);e=`원가 ${fmt(a)} ÷ 마진 ${fmt(b)}% MU → 판매가`;p=1}
+      else if(S.op==='-'){r=(a-b)/b*100;e=`${fmt(a)} − ${fmt(b)} MU → 증감률 %`}
+      else if(S.op==='*'){r=a*(1+b/100);e=`${fmt(a)} × ${fmt(b)}% MU → 마크업`}
+      else{r=a+b;e=`${fmt(a)} + ${fmt(b)}`}
+      finish(r,e);
+      if(p&&!S.err){S.mu={profit:rnd(S.res-a)};S.sub='MU 한 번 더: 이익'}}
+    else if(prevMu){const r=prevMu.profit;setResult(r,`이익 금액`);S.disp=r}
+  }
+  else if(k==='SQ'){const v=shown();if(v<0){S.err=true}else{S.cur=String(rnd(Math.sqrt(v)));S.has=true;S.typing=false;log.unshift({e:`√${fmt(v)}`,r:+S.cur});save()}}
+  else if(k==='GT'){
+    if(wasGT){S.gt=0;S.cur='0';S.has=false;S.typing=false;S.sub='GT 초기화';save()}
+    else{S.cur=String(S.gt);S.has=true;S.typing=false;S.gtPress=true;S.sub='총합계 (한 번 더 누르면 초기화)'}
+  }
+  else if(k==='M+'||k==='M-'){
+    let v;
+    if(S.op&&S.acc!==null){const a=S.acc,b=S.has?entryVal(S.op):a;finish(calc(a,S.op,b),`${fmt(a)} ${SYM[S.op]} ${fmt(b)} =`);if(S.err)return render();v=S.res}
+    else{v=shown();S.has=false;S.typing=false;S.acc=null;S.cur=String(v)}
+    S.mem=R(S.mem+(k==='M+'?v:-v));S.sub=(k==='M+'?'M+ ':'M− ')+fmt(v);save();
+  }
+  else if(k==='MR'){S.cur=String(S.mem);S.has=true;S.typing=false;S.sub='메모리 불러옴'}
+  else if(k==='MC'){S.mem=0;S.sub='메모리 지움';save()}
+  render();
+}
+function render(){
+  const v=$('val');v.classList.toggle('off',S.off);
+  let num;
+  if(S.err){v.textContent='0.';num=0}
+  else if(S.typing){v.textContent=fmtEntry(S.cur);num=+S.cur}
+  else{num=S.disp!==undefined?S.disp:shown();v.textContent=fmt(Math.abs(num))}
+  const on=(id,b)=>$(id).classList.toggle('on',!S.off&&b);
+  on('iGT',S.gt!==0);on('iM',S.mem!==0);on('iNeg',!S.err&&(S.typing?S.cur.startsWith('-'):num<0));on('iE',S.err);
+  $('sub').textContent=S.off?'':S.err?'오류 — C 또는 AC':(S.sub||(S.op&&S.acc!==null?fmt(S.acc)+' '+SYM[S.op]:''));
+  $('log').innerHTML=log.length?log.map((x,i)=>`<li data-i="${i}" tabindex="0"><span class="e">${esc(x.e)}</span><span class="r">${esc(fmt(x.r))}</span></li>`).join(''):'<li class="empty">아직 계산 기록이 없습니다.</li>';
+}
+function track(el,list,keyName){el.innerHTML=list.map(([v,l])=>`<label title="${l}"><input type="radio" name="${keyName}" value="${v}" aria-label="${l}" ${S[keyName]===v?'checked':''}><i></i></label>`).join('');
+  el.addEventListener('change',e=>{S[keyName]=e.target.value;save();render()})}
+track($('rnd'),RND,'rnd');track($('dec'),DEC,'dec');
+document.querySelector('.calc').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
+  const m={Enter:'=','=':'=',Backspace:'BS',Escape:'AC',Delete:'C',',':'.'}[e.key]||e.key;
+  if(/^\d$/.test(m)||(m.length===1&&'+-*/.%'.includes(m))||['=','BS','AC','C'].includes(m)){e.preventDefault();key(m)}
+});
+$('log').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li||S.off)return;S.cur=String(log[li.dataset.i].r);S.has=true;S.typing=false;S.err=false;render()});
+$('clr').addEventListener('click',()=>{log=[];save();render()});
+$('helpBtn').addEventListener('click',()=>{const h=$('help');h.hidden=!h.hidden;if(!h.hidden)h.scrollIntoView({block:'nearest'})});
+$('copy').addEventListener('click',async()=>{const t=(($('iNeg').classList.contains('on')?'-':'')+$('val').textContent).replace(/,/g,'').replace(/\.$/,'');const b=$('copy');try{await navigator.clipboard.writeText(t);b.textContent='복사됨: '+t}catch(e){b.textContent='복사할 수 없음'}setTimeout(()=>b.textContent='결과 복사',1600)});
+render();
+}
+</script>
+</body>
+</html>
