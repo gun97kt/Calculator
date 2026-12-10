@@ -4,68 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>회계용 계산기</title>
-<meta name="claude:search" content="12자리 탁상 회계 계산기를 화면으로 옮긴 계산기입니다. MU(마진율), 퍼센트, 루트, GT 총합계, 메모리(MC·MR·M−·M+), 반올림(CUT·UP·5/4)과 소수점 자릿수(F·4·2·1·0·ADD2) 스위치를 지원합니다. 은색 본체에 짙은 키, 회색 LCD 표시창이 있고 옆에 계산 기록 테이프가 붙어 있습니다.">
+<meta name="claude:search" content="고딕 다크 SF 분위기의 12자리 회계 계산기입니다. 쇠와 황동으로 된 본체, 녹색 인광 브라운관 표시창, 밀랍 봉인과 양피지 리본, 양피지 계산 기록지가 있습니다. MU, 퍼센트, 루트, GT 총합계, 메모리, 반올림·소수점 자릿수 스위치를 지원합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@500;700&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 조용하고 정확한 사무용 도구
-   IDEA: 은색 12자리 탁상 회계 계산기 + 영수증 테이프
-   PICTURE: 계산기 본체 그 자체 — LCD, 슬라이드 스위치 2개, 5열 키패드
-   COLOUR and TYPE: 은색 본체, 짙은 회색 키, 와인색 C/AC, 회녹색 LCD; Geist + Share Tech Mono
-   LAYOUT: 넓은 화면은 계산기 | 테이프, 좁은 화면은 위아래 */
-:root{color-scheme:light dark;--bg:light-dark(#e6e7ea,#121315);--ink:light-dark(#111,#eee);--mute:light-dark(#62666d,#9a9ea6);--line:light-dark(#d0d2d6,#33363b);--paper:light-dark(#fffefb,#202225)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 무겁고 엄숙한 고딕 다크 SF — 성당 같은 기계
+   IDEA: 오래된 기계 성소의 계산 장치, 기록은 양피지 두루마리에 남는다
+   PICTURE: 계산기 본체 — 뾰족 아치 머리, 리벳 박힌 철판, 녹색 인광 표시창, 밀랍 봉인
+   COLOUR and TYPE: 그을린 쇠 + 황동 + 핏빛 진홍, 인광 녹색; Pirata One · Cinzel · Noto Serif KR · VT323
+   LAYOUT: 넓은 화면은 계산기 | 두루마리, 좁은 화면은 위아래 */
+:root{color-scheme:dark;--bg:#0d0a09;--ink:#e9dfc8;--mute:#9b8f78;--brass:#b8954f;--brass2:#6e5530;--blood:#7a1414;--parch:#e6d7b3;--parch-ink:#2b1d12;--glow:#8dff9e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#2a1713 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 "Noto Serif KR",Georgia,serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:1040px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,10px);display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
-h1{font-size:22px;font-weight:600;margin:0 0 4px;grid-column:1/-1}
-.calc{background:linear-gradient(180deg,#5a5c60 0 30%,#d9dbde 30%,#c4c6ca);border-radius:22px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4);color:#111}
-.top{display:flex;justify-content:space-between;align-items:center;color:#e8e8e8;font-size:12px;padding:2px 6px 10px;letter-spacing:.02em}
-.top b{font-size:13px}
-.lcd{background:linear-gradient(180deg,#b9c0b4,#a9b1a4);border:6px solid #3d3f43;border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
-.ind{display:flex;flex-direction:column;justify-content:space-between;font:600 10px/1 Geist,sans-serif;color:#1c1f1a}
-.ind span{opacity:.08}.ind span.on{opacity:.85}
-.val{font:clamp(34px,10vw,50px)/1.1 "Share Tech Mono",ui-monospace,monospace;text-align:right;color:#141812;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;min-height:1.1em}
-.val.off{color:transparent}
-.sub{grid-column:2;font:12px/1.2 "Share Tech Mono",monospace;color:#3b4237;text-align:right;min-height:14px}
-.tilt{text-align:center;font-size:10px;letter-spacing:.2em;color:#ddd;margin:6px 0 10px}
+.wrap{max-width:1060px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,10px);display:grid;grid-template-columns:minmax(0,450px) minmax(0,1fr);gap:28px;align-items:start}
+h1{font:700 clamp(26px,4vw,36px)/1.1 Cinzel,"Noto Serif KR",serif;margin:0 0 4px;grid-column:1/-1;color:var(--brass);letter-spacing:.04em;text-wrap:balance}
+.calc{position:relative;background:linear-gradient(180deg,#2b2623,#191514);border:3px solid var(--brass2);outline:2px solid #0a0807;border-radius:150px 150px 14px 14px/70px 70px 14px 14px;padding:22px 16px 16px;box-shadow:0 0 0 6px #241c14,0 0 0 8px var(--brass2),0 24px 50px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,220,160,.12);color:var(--ink)}
+.calc::before,.calc::after{content:"";position:absolute;bottom:10px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8cf8c,#6e5530 70%)}
+.calc::before{left:10px}.calc::after{right:10px}
+.top{text-align:center;padding:4px 6px 12px}
+.top b{display:block;font:400 clamp(26px,7vw,34px)/1 "Pirata One",serif;color:var(--brass);text-shadow:0 2px 0 #000}
+.top span{font:500 11px/1.6 Cinzel,serif;letter-spacing:.3em;color:var(--mute)}
+.seal{position:absolute;top:96px;right:-18px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#b32626,#5e0d0d 70%);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.4);display:grid;place-items:center;font:400 22px "Pirata One",serif;color:#e8b2a0;z-index:2;transform:rotate(-8deg)}
+.seal::after{content:"PROBATUM";position:absolute;top:50px;left:10px;width:30px;height:78px;background:linear-gradient(90deg,#d9c79c,var(--parch),#cdb98a);clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);writing-mode:vertical-rl;font:700 9px/30px Cinzel,serif;color:var(--parch-ink);letter-spacing:.15em;text-align:center;z-index:-1}
+.lcd{background:#06120a;border:5px solid var(--brass2);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 0 2px #000;position:relative;overflow:hidden}
+.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none}
+.ind{display:flex;flex-direction:column;justify-content:space-between;font:20px/.8 VT323,monospace;color:var(--glow)}
+.ind span{opacity:.1}.ind span.on{opacity:1;text-shadow:0 0 6px var(--glow)}
+.val{font:clamp(44px,12vw,60px)/1 VT323,ui-monospace,monospace;text-align:right;color:var(--glow);text-shadow:0 0 8px rgba(141,255,158,.6);white-space:nowrap;overflow:hidden;min-height:1em}
+.val.off{color:transparent;text-shadow:none}
+.sub{grid-column:2;font:17px/1 VT323,monospace;color:#5fbf6e;text-align:right;min-height:17px}
+.tilt{height:14px}
+@media(max-width:520px){.seal{right:-6px;top:84px;width:48px;height:48px}}
 </style>
 <main class="wrap">
 <h1>회계용 계산기</h1>
 <section class="calc" aria-label="계산기">
-  <div class="top"><b>ACCOUNTING</b><span>12 DIGITS</span></div>
+  <div class="seal" aria-hidden="true">✠</div>
+  <div class="top"><b>Calculus Machina</b><span>XII · NUMERI</span></div>
   <div class="lcd">
     <div class="ind" aria-hidden="true"><span id="iGT">GT</span><span id="iM">M</span><span id="iNeg">−</span><span id="iE">E</span></div>
     <div class="val" id="val" aria-live="polite">0.</div>
     <div class="sub" id="sub"></div>
   </div>
-  <div class="tilt">TILT DISPLAY</div>
+  <div class="tilt"></div>
 <style>
-.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:10px;align-items:end;margin-bottom:12px}
-.sl{display:flex;flex-direction:column;gap:3px}
-.sl .lb{display:flex;justify-content:space-around;font:600 10px/1 Geist,sans-serif;color:#222}
-.track{display:flex;background:#2b2d30;border-radius:6px;padding:3px;gap:2px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:10px;align-items:end;margin-bottom:14px}
+.sl{display:flex;flex-direction:column;gap:4px}
+.sl .lb{display:flex;justify-content:space-around;font:700 10px/1 Cinzel,serif;color:var(--brass)}
+.track{display:flex;background:#0a0807;border:1px solid var(--brass2);border-radius:4px;padding:3px;gap:2px}
 .track label{flex:1;position:relative;cursor:pointer}
 .track input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.track i{display:block;height:20px;border-radius:4px}
-.track input:checked+i{background:linear-gradient(180deg,#f2f2f2,#a9abaf);box-shadow:0 1px 2px rgba(0,0,0,.5)}
-.track input:focus-visible+i{outline:2px solid #ff4f00}
+.track i{display:block;height:20px;border-radius:2px}
+.track input:checked+i{background:linear-gradient(180deg,#e8cf8c,#8a6a35);box-shadow:0 0 6px rgba(232,207,140,.5)}
+.track input:focus-visible+i{outline:2px solid var(--glow)}
 .pw{display:flex;gap:6px}
 .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.keys button,.pw button{font:500 19px/1 Geist,sans-serif;color:#fff;background:linear-gradient(180deg,#4a4d52,#2c2e32);border:0;border-radius:9px;min-height:50px;cursor:pointer;box-shadow:0 3px 0 #17181a,0 4px 6px rgba(0,0,0,.3);transition:transform .05s,box-shadow .05s}
-.keys button:active,.pw button:active{transform:translateY(2px);box-shadow:0 1px 0 #17181a}
-.keys button:focus-visible,.pw button:focus-visible{outline:3px solid #ff4f00;outline-offset:2px}
-.pw button{min-height:38px;font-size:15px;padding:0 12px;background:linear-gradient(180deg,#f4f4f5,#cfd1d4);color:#111;box-shadow:0 3px 0 #8f9195}
-.keys .s{font-size:16px}
-.keys .r{background:linear-gradient(180deg,#9a3b52,#6e2238);box-shadow:0 3px 0 #3e1220,0 4px 6px rgba(0,0,0,.3)}
-.keys .plus{grid-row:span 2;font-size:28px}
-.foot{display:flex;gap:8px;margin-top:12px}
-.foot button{flex:1;min-height:44px;font:500 15px Geist,sans-serif;border-radius:10px;border:1px solid #9a9ca0;background:rgba(255,255,255,.5);color:#111;cursor:pointer}
+.keys button,.pw button{font:700 19px/1 Cinzel,serif;color:var(--ink);background:linear-gradient(180deg,#3a3330,#1c1816);border:1px solid #4d3d26;border-radius:6px;min-height:50px;cursor:pointer;box-shadow:0 3px 0 #000,inset 0 1px 0 rgba(255,220,160,.15);transition:transform .05s,box-shadow .05s}
+.keys button:active,.pw button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.keys button:focus-visible,.pw button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.pw button{min-height:38px;font-size:13px;padding:0 10px;background:linear-gradient(180deg,#c9a45c,#7a5b2c);color:#1a120a;border-color:#e8cf8c}
+.keys .s{font-size:15px}
+.keys .o{background:linear-gradient(180deg,#a8843f,#5e4520);color:#1a120a;border-color:#e0c27e;font-size:24px}
+.keys .r{background:linear-gradient(180deg,#8e1b1b,#4a0909);border-color:#b33a3a}
+.keys .plus{grid-row:span 2;font-size:30px}
+.foot{display:flex;gap:8px;margin-top:14px}
+.foot button{flex:1;min-height:44px;font:600 15px "Noto Serif KR",serif;border-radius:6px;border:1px solid var(--brass2);background:#120e0c;color:var(--brass);cursor:pointer}
+.foot button:focus-visible{outline:2px solid var(--glow)}
 </style>
   <div class="sw">
     <div class="sl"><div class="lb"><span>CUT</span><span>UP</span><span>5/4</span></div>
@@ -76,26 +85,28 @@ h1{font-size:22px;font-weight:600;margin:0 0 4px;grid-column:1/-1}
   </div>
   <div class="keys" id="keys">
     <button class="s" data-k="MU">MU</button><button data-k="%">%</button><button data-k="SQ">√</button><button data-k="BS" aria-label="한 자리 지우기">▶</button><button class="s" data-k="GT">GT</button>
-    <button class="s" data-k="MC">MC</button><button class="s" data-k="MR">MR</button><button class="s" data-k="M-">M−</button><button class="s" data-k="M+">M+</button><button data-k="/">÷</button>
-    <button data-k="NEG" aria-label="부호 바꾸기">+/−</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="*">×</button>
-    <button class="r" data-k="C">C</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-">−</button>
-    <button class="r" data-k="AC">AC</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="plus" data-k="+">+</button>
-    <button data-k="0">0</button><button data-k="00">00</button><button data-k=".">·</button><button data-k="=">=</button>
+    <button class="s" data-k="MC">MC</button><button class="s" data-k="MR">MR</button><button class="s" data-k="M-">M−</button><button class="s" data-k="M+">M+</button><button class="o" data-k="/">÷</button>
+    <button data-k="NEG" aria-label="부호 바꾸기">+/−</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="o" data-k="*">×</button>
+    <button class="r" data-k="C">C</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="o" data-k="-">−</button>
+    <button class="r" data-k="AC">AC</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="o plus" data-k="+">+</button>
+    <button data-k="0">0</button><button data-k="00">00</button><button data-k=".">·</button><button class="o" data-k="=">=</button>
   </div>
   <div class="foot"><button id="copy">결과 복사</button><button id="helpBtn">사용법</button></div>
 </section>
 <style>
-.side{display:grid;gap:16px}
-.tape,.help{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.th h2,.help h2{font-size:17px;margin:0;font-weight:600}
-.th button{min-height:40px;font:14px Geist,sans-serif;padding:0 12px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.side{display:grid;gap:18px}
+.tape,.help{background:linear-gradient(90deg,#cbb587,var(--parch) 8%,var(--parch) 92%,#cbb587);color:var(--parch-ink);border-radius:4px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6);position:relative}
+.tape::before,.tape::after{content:"";position:absolute;left:-6px;right:-6px;height:14px;border-radius:7px;background:linear-gradient(180deg,#8a6a35,#3d2b14)}
+.tape::before{top:-7px}.tape::after{bottom:-7px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:2px solid var(--blood);padding-bottom:6px}
+.th h2,.help h2{font:700 19px/1.2 Cinzel,"Noto Serif KR",serif;margin:0;color:var(--blood)}
+.th button{min-height:40px;font:600 14px "Noto Serif KR",serif;padding:0 12px;background:transparent;color:var(--blood);border:1px solid var(--blood);border-radius:4px;cursor:pointer}
 ol{list-style:none;margin:0;padding:0;max-height:52vh;overflow-y:auto}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px dashed var(--line);font:15px "Share Tech Mono",monospace;cursor:pointer}
-li .e{color:var(--mute);overflow-wrap:anywhere}li .r{text-align:right;white-space:nowrap}
-li.empty{font-family:Geist,sans-serif;color:var(--mute);cursor:default}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid rgba(43,29,18,.2);font:20px/1.1 VT323,monospace;cursor:pointer}
+li .e{color:#6b5338;overflow-wrap:anywhere}li .r{text-align:right;white-space:nowrap;color:var(--parch-ink)}
+li.empty{font:15px "Noto Serif KR",serif;color:#6b5338;cursor:default}
 .help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:14px}
-.help dt{font-weight:600;white-space:nowrap}.help dd{margin:0;color:var(--mute)}
+.help dt{font-weight:600;white-space:nowrap;color:var(--blood)}.help dd{margin:0;color:#4a3724}
 .help[hidden]{display:none}
 </style>
 <div class="side">
